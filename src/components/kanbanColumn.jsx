@@ -10,6 +10,7 @@ const KanbanColumn = ({
     onAddTask,
     onUpdateTitle,
     onUpdateTask,
+    onDeleteTask,
 }) => {
     // track whether the column title is in edit mode
     const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -104,6 +105,7 @@ const KanbanColumn = ({
                                 task={task}
                                 index={index}
                                 onUpdate={onUpdateTask}
+                                onDelete={onDeleteTask}
                             />
                         ))}
                     </div>

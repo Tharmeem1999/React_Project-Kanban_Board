@@ -95,6 +95,16 @@ const KanbanBoard = () => {
         );
     };
 
+    // Delete a task by ID
+    const deleteTask = (taskId) => {
+        setColumns(
+            columns.map((col) => ({
+                ...col,
+                tasks: col.tasks.filter((task) => task.id !== taskId),
+            }))
+        );
+    };
+
     return (
         // Full-screen flex container with light/dark theme support
         <div className="w-full min-h-screen flex items-center bg-gray-100 dark:bg-gray-900 transition-colors">
@@ -109,6 +119,7 @@ const KanbanBoard = () => {
                         onAddTask={addTask}
                         onUpdateTitle={updateColumnTitle}
                         onUpdateTask={updateTask}
+                        onDeleteTask={deleteTask}
                     />
                 ))}
 

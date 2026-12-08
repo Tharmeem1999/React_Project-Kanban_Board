@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import KanbanTaskEditor from './KanbanTaskEditor';
 import KanbanTaskViewer from './KanbanTaskViewer';
 
-const KanbanTask = ({ task, index, onUpdate }) => {
+const KanbanTask = ({ task, index, onUpdate, onDelete }) => {
     // track whether the task is being edited
     const [isEditing, setIsEditing] = useState(false);
 
@@ -40,7 +40,7 @@ const KanbanTask = ({ task, index, onUpdate }) => {
     return (
         <div className='group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg p-2 shadow-sm hover:shadow-md transition-all duration-200'>
             {/* inner container to render task editor or task viewer */}
-            <div>
+            <div className='relative'>
                 {/* if task is in edit mode, show the editor */}
                 {isEditing ? (
                     <KanbanTaskEditor
@@ -50,6 +50,7 @@ const KanbanTask = ({ task, index, onUpdate }) => {
                         onSave={handleSave}
                         onCancel={handleCancel}
                         textareaRef={textareaRef}
+                        onDelete={onDelete}
                     />
                 ) : (
                     // otherwise, show the viewer component
@@ -57,6 +58,7 @@ const KanbanTask = ({ task, index, onUpdate }) => {
                         content={task.content}
                         createdAt={task.createdAt}
                         onEdit={() => setIsEditing(true)}
+                        onDelete={() => onDelete(task.id)}
                     />
                 )}
             </div>
