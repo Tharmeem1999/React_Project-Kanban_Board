@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Droppable } from '@hello-pangea/dnd';
 import KanbanTask from './KanbanTask';
 import { Trash2, Plus } from 'lucide-react';
 import Button from './ui/Button';
@@ -94,22 +95,31 @@ const KanbanColumn = ({
                     </Button>
                 </div>
 
-                {/* droppable area for tasks, to be implemented later */}
-                <div className='p-4 overflow-y-auto flex-1 min-h-0'>
-                    {/* tasks conatiner - vertical space between task cards */}
-                    <div className='space-y-3'>
-                        {/* render each task inside this column */}
-                        {column.tasks.map((task, index) => (
-                            <KanbanTask
-                                key={task.id}
-                                task={task}
-                                index={index}
-                                onUpdate={onUpdateTask}
-                                onDelete={onDeleteTask}
-                            />
-                        ))}
-                    </div>
-                </div>
+                {/* droppable area for tasks using Drag and Drop*/}
+                <Droppable droppableId={column.id}>
+                    {(provided, snapshot) => (
+                        <div
+                            ref={provided.innerRef}
+                            {...provided.droppableProps}
+                            className={`p-4 overflow-y-auto flex-1 min-h-0 thin-scrollbar ${snapshot.isDraggingOver ? "bg-blue-50 dark:bg-blue-500" : ""
+                                }`}
+                        >
+                            {/* tasks conatiner - vertical space between task cards */}
+                            <div className='space-y-3'>
+                                {/* render each task inside this column */}
+                                {column.tasks.map((task, index) => (
+                                    <KanbanTask
+                                        key={task.id}
+                                        task={task}
+                                        index={index}
+                                        onUpdate={onUpdateTask}
+                                        onDelete={onDeleteTask}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </Droppable>
             </div>
         </div>
     );
