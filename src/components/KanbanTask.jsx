@@ -2,9 +2,24 @@ import { useState } from 'react';
 import KanbanTaskEditor from './KanbanTaskEditor';
 import KanbanTaskViewer from './KanbanTaskViewer';
 
-const KanbanTask = ({ task, index }) => {
+const KanbanTask = ({ task, index, onUpdate }) => {
     // track whether the task is being edited
     const [isEditing, setIsEditing] = useState(false);
+
+    // Temporarily hold the task content while editing
+    const [tempContent, setTempContent] = useState(task.content);
+
+    // Handle saving the updated content
+    const handleSave = () => {
+        onUpdate(task.id, tempContent);
+        setIsEditing(false);
+    };
+
+    // Cancel editing and restore original content
+    const handleCancel = () => {
+        setTempContent(task.content);
+        setIsEditing(false);
+    };
 
     // wrap task in a draggable element - to be implemented later
     return (
@@ -15,12 +30,17 @@ const KanbanTask = ({ task, index }) => {
                 {isEditing ? (
                     <KanbanTaskEditor
                         taskId={task.id}
+                        tempContent={tempContent}
+                        setTempContent={setTempContent}
+                        onSave={handleSave}
+                        onCancel={handleCancel}
                     />
                 ) : (
                     // otherwise, show the viewer component
                     <KanbanTaskViewer
                         content={task.content}
                         createdAt={task.createdAt}
+                        onEdit={() => setIsEditing(true)}
                     />
                 )}
             </div>
