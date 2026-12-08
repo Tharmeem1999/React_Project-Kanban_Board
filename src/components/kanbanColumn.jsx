@@ -8,9 +8,31 @@ const KanbanColumn = ({
     column,
     onDeleteColumn,
     onAddTask,
+    onUpdateTitle,
 }) => {
     // track whether the column title is in edit mode
     const [isEditingTitle, setIsEditingTitle] = useState(false);
+
+    // Temporarily store the column title while editing
+    const [tempTitle, setTempTitle] = useState(column.title);
+
+    // Save the new title and exit edit mode
+    const handleTitleSave = () => {
+        onUpdateTitle(column.id, tempTitle);
+        setIsEditingTitle(false);
+    };
+
+    // Cancel editing and revert to original title
+    const handleTitleCancel = () => {
+        setTempTitle(column.title);
+        setIsEditingTitle(false);
+    };
+
+    // Allow keyboard interaction: Enter to save, Escape to cancel
+    const handleKeyPress = (e) => {
+        if (e.key === "Enter") handleTitleSave();
+        if (e.key === "Escape") handleTitleCancel();
+    };
 
     return (
         // wrap the entire column in a fixed width container
@@ -25,10 +47,19 @@ const KanbanColumn = ({
                         {isEditingTitle ? (
                             <input
                                 type='text'
+                                value={tempTitle}
+                                onChange={(e) => setTempTitle(e.target.value)}
+                                onBlur={handleTitleSave}
+                                onKeyDown={handleKeyPress}
+                                autoFocus
+                                className="w-full text-lg font-semibold bg-transparent text-gray-800 dark:text-white focus:outline-none"
                             />
                         ) : (
                             // otherwise, show the column title as text
-                            <h3 className="text-lg font-semibold text-gray-800 dark:text-white cursor-pointer hover:text-blue-600 dark:hover:text-blue-500 transition-colors">
+                            <h3
+                                onClick={() => setIsEditingTitle(true)}
+                                className="text-lg font-semibold text-gray-800 dark:text-white cursor-pointer hover:text-blue-600 dark:hover:text-blue-500 transition-colors"
+                            >
                                 {column.title}
                             </h3>
                         )}
@@ -46,7 +77,7 @@ const KanbanColumn = ({
                 {/* Task count and Add Task button */}
                 <div className="flex items-center justify-between">
                     {/* Show task count (singular/plural) */}
-                    <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">
+                    <span className="ml-4 text-sm text-gray-500 dark:text-gray-400">
                         {column.tasks.length}{" "}
                         {column.tasks.length === 1 ? "task" : "tasks"}
                     </span>
