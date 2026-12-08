@@ -1,10 +1,51 @@
+import { useState } from 'react';
 import KanbanTask from './KanbanTask';
 import Button from './ui/Button';
 
 
-const KanbanColumn = () => {
+const KanbanColumn = ({ column }) => {
+    // track whether the column title is in edit mode
+    const [isEditingTitle, setIsEditingTitle] = useState(false);
+
     return (
-        <div></div>
+        // wrap the entire column in a fixed width container
+        <div className='shrink-0 w-80'>
+            {/* card container for the column with dark mode support */}
+            <div className='h-[85vh] overflow-hidden bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 flex flex-col transition-colors'>
+                {/* column header section */}
+                <div className='px-4 py-1 border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-700'>
+                    {/* title and delete button aligned horizontally */}
+                    <div className='flex items-center justify-between mb-2'>
+                        {/* if editing, show an input field for the title */}
+                        {isEditingTitle ? (
+                            <input
+                                type='text'
+                            />
+                        ) : (
+                            // otherwise, show the column title as text
+                            <h3 className="text-lg font-semibold text-gray-800 dark:text-white cursor-pointer hover:text-blue-600 dark:hover:text-blue-500 transition-colors">
+                                {column.title}
+                            </h3>
+                        )}
+                    </div>
+                </div>
+
+                {/* droppable area for tasks, to be implemented later */}
+                <div className='p-4 overflow-y-auto flex-1 min-h-0'>
+                    {/* tasks conatiner - vertical space between task cards */}
+                    <div className='space-y-3'>
+                        {/* render each task inside this column */}
+                        {column.tasks.map((task, index) => (
+                            <KanbanTask
+                                key={task.id}
+                                task={task}
+                                index={index}
+                            />
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
     );
 };
 
