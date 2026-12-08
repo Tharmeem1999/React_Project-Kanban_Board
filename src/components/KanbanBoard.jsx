@@ -60,6 +60,20 @@ const KanbanBoard = () => {
         setColumns(columns.filter((col) => col.id !== columnId));
     };
 
+    // Add a new task to a specific column
+    const addTask = (columnId) => {
+        const newTask = {
+            id: `task-${Date.now()}`,
+            content: "New Task",
+            createdAt: new Date(),
+        };
+        setColumns(
+            columns.map((col) =>
+                col.id === columnId ? { ...col, tasks: [...col.tasks, newTask] } : col
+            )
+        );
+    };
+
     return (
         // Full-screen flex container with light/dark theme support
         <div className="w-full min-h-screen flex items-center bg-gray-100 dark:bg-gray-900 transition-colors">
@@ -71,6 +85,7 @@ const KanbanBoard = () => {
                         key={column.id}
                         column={column}
                         onDeleteColumn={deleteColumn}
+                        onAddTask={addTask}
                     />
                 ))}
 
