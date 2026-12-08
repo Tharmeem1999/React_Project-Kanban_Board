@@ -60,6 +60,15 @@ const KanbanBoard = () => {
         setColumns(columns.filter((col) => col.id !== columnId));
     };
 
+    // Update the title of a specific column
+    const updateColumnTitle = (columnId, newTitle) => {
+        setColumns(
+            columns.map((col) =>
+                col.id === columnId ? { ...col, title: newTitle } : col
+            )
+        );
+    };
+
     // Add a new task to a specific column
     const addTask = (columnId) => {
         const newTask = {
@@ -86,6 +95,7 @@ const KanbanBoard = () => {
                         column={column}
                         onDeleteColumn={deleteColumn}
                         onAddTask={addTask}
+                        onUpdateTitle={updateColumnTitle}
                     />
                 ))}
 
