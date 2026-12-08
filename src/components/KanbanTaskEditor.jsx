@@ -6,6 +6,7 @@ const KanbanTaskEditor = ({
     setTempContent,     // Setter to update temporary content
     onSave,             // Function to call when saving the task
     onCancel,           // Function to call when cancelling edit
+    textareaRef,        // Ref to access and control the textarea DOM
 }) => {
     // Handle key events inside the textarea
     const handleKeyDown = (e) => {
@@ -18,6 +19,7 @@ const KanbanTaskEditor = ({
         <div>
             {/* textarea for editing task content */}
             <textarea
+                ref={textareaRef}                                 // Bind Ref for focus and selection
                 value={tempContent}                               // Controlled input bound to tempContent
                 onChange={(e) => setTempContent(e.target.value)}  // Update tempContent on change
                 autoFocus                                         // Focus this textarea when rendered
