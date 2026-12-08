@@ -1,4 +1,6 @@
 import { useState } from 'react';
+// import the drag-and-drop context provider
+import { DragDropContext } from '@hello-pangea/dnd';
 import KanbanColumn from './kanbanColumn';
 import { Plus } from 'lucide-react';
 import Button from './ui/Button';
@@ -105,35 +107,41 @@ const KanbanBoard = () => {
         );
     };
 
+    // Handle logic when a task is dragged and dropped
+    const handleDragEnd = (result) => { }
+
     return (
         // Full-screen flex container with light/dark theme support
         <div className="w-full min-h-screen flex items-center bg-gray-100 dark:bg-gray-900 transition-colors">
-            {/* horizontal scrollable container for columns*/}
-            <div className='flex gap-6 overflow-x-auto pb-6 px-6 w-full'>
-                {/* render each column dynamically */}
-                {columns.map((column) => (
-                    <KanbanColumn
-                        key={column.id}
-                        column={column}
-                        onDeleteColumn={deleteColumn}
-                        onAddTask={addTask}
-                        onUpdateTitle={updateColumnTitle}
-                        onUpdateTask={updateTask}
-                        onDeleteTask={deleteTask}
-                    />
-                ))}
+            {/* Wrap everything in DragDropContext to enable drag-and-drop */}
+            <DragDropContext onDragEnd={handleDragEnd}>
+                {/* horizontal scrollable container for columns*/}
+                <div className='flex gap-6 overflow-x-auto pb-6 px-6 w-full'>
+                    {/* render each column dynamically */}
+                    {columns.map((column) => (
+                        <KanbanColumn
+                            key={column.id}
+                            column={column}
+                            onDeleteColumn={deleteColumn}
+                            onAddTask={addTask}
+                            onUpdateTitle={updateColumnTitle}
+                            onUpdateTask={updateTask}
+                            onDeleteTask={deleteTask}
+                        />
+                    ))}
 
-                {/* add column button at the end of the board */}
-                <div className='shrink-0'>
-                    <Button
-                        onClick={addColumn}
-                        className="h-12 px-6 rounded-md bg-white/50 dark:bg-gray-700 dark:text-white hover:bg-white/80 dark:hover:bg-gray-600 border-dashed border-2 border-gray-300 dark:border-gray-500 hover:border-gray-400 transition-all duration-200"
-                    >
-                        <Plus className='w-5 h-5 mr-2' />
-                        Add Column
-                    </Button>
+                    {/* add column button at the end of the board */}
+                    <div className='shrink-0'>
+                        <Button
+                            onClick={addColumn}
+                            className="h-12 px-6 rounded-md bg-white/50 dark:bg-gray-700 dark:text-white hover:bg-white/80 dark:hover:bg-gray-600 border-dashed border-2 border-gray-300 dark:border-gray-500 hover:border-gray-400 transition-all duration-200"
+                        >
+                            <Plus className='w-5 h-5 mr-2' />
+                            Add Column
+                        </Button>
+                    </div>
                 </div>
-            </div>
+            </DragDropContext>
         </div>
     );
 };
