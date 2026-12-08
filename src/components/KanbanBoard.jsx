@@ -83,6 +83,18 @@ const KanbanBoard = () => {
         );
     };
 
+    // Update the content of a specific task
+    const updateTask = (taskId, newContent) => {
+        setColumns(
+            columns.map((col) => ({
+                ...col,
+                tasks: col.tasks.map((task) =>
+                    task.id === taskId ? { ...task, content: newContent } : task
+                ),
+            }))
+        );
+    };
+
     return (
         // Full-screen flex container with light/dark theme support
         <div className="w-full min-h-screen flex items-center bg-gray-100 dark:bg-gray-900 transition-colors">
@@ -96,6 +108,7 @@ const KanbanBoard = () => {
                         onDeleteColumn={deleteColumn}
                         onAddTask={addTask}
                         onUpdateTitle={updateColumnTitle}
+                        onUpdateTask={updateTask}
                     />
                 ))}
 
