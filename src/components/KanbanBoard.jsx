@@ -177,7 +177,7 @@ const KanbanBoard = () => {
             {/* Wrap everything in DragDropContext to enable drag-and-drop */}
             <DragDropContext onDragEnd={handleDragEnd}>
                 {/* horizontal scrollable container for columns*/}
-                <div className='flex gap-6 overflow-x-auto pb-6 px-6 w-full'>
+                <div className='flex gap-6 overflow-x-auto pb-6 px-6 w-full thin-scrollbar'>
                     {/* render each column dynamically */}
                     {columns.map((column) => (
                         <KanbanColumn
