@@ -108,7 +108,68 @@ const KanbanBoard = () => {
     };
 
     // Handle logic when a task is dragged and dropped
-    const handleDragEnd = (result) => { }
+    const handleDragEnd = (result) => {
+        // Destructure source and destination from the drag result object
+        const { destination, source } = result;
+
+        // Ignore the drop if there is no valid destination (e.g., dropped outside any droppable area)
+        if (!destination) return;
+
+        // Ignore the drop if the task was dropped back to the same location
+        if (
+            destination.droppableId === source.droppableId &&
+            destination.index === source.index
+        )
+            return;
+
+        // Find the column object for the source of the drag
+        const sourceColumn = columns.find((col) => col.id === source.droppableId);
+
+        // Find the column object for the destination of the drag
+        const destColumn = columns.find((col) => col.id === destination.droppableId);
+
+        // If either column is not found, do nothing
+        if (!sourceColumn || !destColumn) return;
+
+        // Create a shallow copy of the source column's tasks to avoid direct mutation
+        const sourceTasks = [...sourceColumn.tasks];
+
+        // Remove the task from the sourceTasks array using the index
+        const [movedTask] = sourceTasks.splice(source.index, 1);
+
+        // If the task is moved within the same column (reordering)
+        if (sourceColumn === destColumn) {
+            // Insert the task at the new position within the same task array
+            sourceTasks.splice(destination.index, 0, movedTask);
+
+            // Update the columns state with the modified column
+            setColumns(
+                columns.map((col) =>
+                    col.id === sourceColumn.id ? { ...col, tasks: sourceTasks } : col
+                )
+            );
+        } else {
+            // If the task is moved to a different column
+
+            // Create a shallow copy of the destination column's tasks
+            const destTasks = [...destColumn.tasks];
+
+            // Insert the moved task into the destination at the target index
+            destTasks.splice(destination.index, 0, movedTask);
+
+            // Update both the source and destination columns in the state
+            setColumns(
+                columns.map((col) => {
+                    // update source column
+                    if (col.id === sourceColumn.id) return { ...col, tasks: sourceTasks };
+                    // update destination column
+                    if (col.id === destColumn.id) return { ...col, tasks: destTasks };
+                    // unchanged columns
+                    return col;
+                })
+            );
+        }
+    }
 
     return (
         // Full-screen flex container with light/dark theme support
