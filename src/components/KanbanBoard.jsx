@@ -1,9 +1,9 @@
-import { useState } from 'react';
-// import the drag-and-drop context provider
-import { DragDropContext } from '@hello-pangea/dnd';
-import KanbanColumn from './kanbanColumn';
-import { Plus } from 'lucide-react';
-import Button from './ui/Button';
+import { useState, useEffect } from "react";
+// Import the drag-and-drop context provider
+import { DragDropContext } from "@hello-pangea/dnd";
+import KanbanColumn from "./KanbanColumn";
+import { Plus } from "lucide-react";
+import Button from "./ui/Button";
 
 const KanbanBoard = () => {
     const defaultColumns = [
@@ -47,7 +47,39 @@ const KanbanBoard = () => {
         },
     ];
 
-    const [columns, setColumns] = useState(defaultColumns);
+    // Load initial column state from localStorage or use the default
+    // Use a function for lazy initialisation
+    const [columns, setColumns] = useState(() => {
+        // Attempt to retrieve saved board data from localStorage
+        const stored = localStorage.getItem("kanban-columns");
+
+        if (stored) {
+            try {
+                // Parse the stored JSON string into JavaScript objects 
+                const parsed = JSON.parse(stored);
+
+                // Convert string dates back to Date objects
+                return parsed.map((col) => ({
+                    ...col,
+                    tasks: col.tasks.map((task) => ({
+                        ...task,
+                        // Convert ISO date strings back to Date instances
+                        createdAt: new Date(task.createdAt),
+                    })),
+                }));
+            } catch (err) {
+                // If JSON parsing fails (e.g. corrupted data), log an error  
+                console.error("Failed parsing columns:", err);
+            }
+        }
+        // If no data was found or parsing failed, use the default columns
+        return defaultColumns;
+    });
+
+    // Save columns to localStorage whenever they change
+    useEffect(() => {
+        localStorage.setItem("kanban-columns", JSON.stringify(columns));
+    }, [columns]);
 
     // Add a new column with a default title and empty task list
     const addColumn = () => {
@@ -176,9 +208,9 @@ const KanbanBoard = () => {
         <div className="w-full min-h-screen flex items-center bg-gray-100 dark:bg-gray-900 transition-colors">
             {/* Wrap everything in DragDropContext to enable drag-and-drop */}
             <DragDropContext onDragEnd={handleDragEnd}>
-                {/* horizontal scrollable container for columns*/}
-                <div className='flex gap-6 overflow-x-auto pb-6 px-6 w-full thin-scrollbar'>
-                    {/* render each column dynamically */}
+                {/* Horizontal scrollable container for columns */}
+                <div className="flex gap-6 overflow-x-auto pb-6 px-6 w-full thin-scrollbar">
+                    {/* Render each column dynamically */}
                     {columns.map((column) => (
                         <KanbanColumn
                             key={column.id}
@@ -191,13 +223,13 @@ const KanbanBoard = () => {
                         />
                     ))}
 
-                    {/* add column button at the end of the board */}
-                    <div className='shrink-0'>
+                    {/* Add Column button at the end of the board */}
+                    <div className="shrink-0">
                         <Button
                             onClick={addColumn}
                             className="h-12 px-6 rounded-md bg-white/50 dark:bg-gray-700 dark:text-white hover:bg-white/80 dark:hover:bg-gray-600 border-dashed border-2 border-gray-300 dark:border-gray-500 hover:border-gray-400 transition-all duration-200"
                         >
-                            <Plus className='w-5 h-5 mr-2' />
+                            <Plus className="w-5 h-5 mr-2" />
                             Add Column
                         </Button>
                     </div>
